@@ -575,12 +575,11 @@
   function openInvitationImmediately(guest, withAutoScroll) {
     renderGuestCard(guest);
     envelopeStage.hidden = true;
-    envelopeStage.classList.remove("fade-out");
+    envelopeStage.classList.remove("fade-out", "underlay");
     inviteStage.hidden = false;
     window.scrollTo(0, 0);
-    initScrollReveals();
     if (withAutoScroll) {
-      startGentleAutoScroll(2200);
+      startGentleAutoScroll(1800);
     }
   }
 
@@ -590,81 +589,34 @@
     if (previewGuestName) previewGuestName.textContent = guest.name;
 
     closeModal();
+    envelopeStage.classList.add("underlay");
     envelopeBox.classList.add("opening");
     triggerVibration([40, 55, 65, 45, 110]);
 
     if (typeof window.triggerGoldBurst === "function") {
-      setTimeout(window.triggerGoldBurst, 340);
+      setTimeout(window.triggerGoldBurst, 150);
     }
 
+    // Дугтуй онгоймогц (хоосон дэлгэц огт гаргахгүйгээр!) 220ms-ийн дараа логотой урилга доороос дээшээ шууд гарч ирнэ
     setTimeout(function () {
+      window.scrollTo(0, 0);
+      inviteStage.hidden = false;
       envelopeStage.classList.add("fade-out");
-    }, 950);
+    }, 220);
 
+    // Карт дээшээ гарч гүйцсэний дараа арын дугтуйг цэвэрхэн нууж, зөөлөн доош гүйлгэнэ
     setTimeout(function () {
       envelopeStage.hidden = true;
-      inviteStage.hidden = false;
-      window.scrollTo(0, 0);
-      initScrollReveals();
-      // Урилга ба зочны нэр гарч ирээд 2.2 секундийн дараа дэлгэрэнгүй мэдээлэл рүү өөрөө зөөлөн гүйлгэнэ
-      startGentleAutoScroll(2200);
-    }, 1450);
+      envelopeStage.classList.remove("underlay", "fade-out");
+      startGentleAutoScroll(1800);
+    }, 950);
   }
 
-  // ==================== SCROLL REVEALS ====================
-  let revealObserver = null;
-
-  function revealVisibleElements() {
-    const items = document.querySelectorAll(
-      "#inviteStage .reveal-item:not(.is-visible), #inviteStage .reveal-row:not(.is-visible)"
-    );
-    const vh = window.innerHeight || 800;
-    items.forEach(function (el) {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < vh + 110) {
-        el.classList.add("is-visible");
-      }
-    });
-  }
-
-  function initScrollReveals() {
-    const items = document.querySelectorAll("#inviteStage .reveal-item, #inviteStage .reveal-row");
-    items.forEach(function (el) {
-      el.classList.remove("is-visible");
-    });
-
-    if (!("IntersectionObserver" in window)) {
-      items.forEach(function (el) { el.classList.add("is-visible"); });
-      return;
-    }
-
-    if (revealObserver) revealObserver.disconnect();
-    revealObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.01, rootMargin: "0px 0px 120px 0px" }
-    );
-
-    items.forEach(function (el) {
-      revealObserver.observe(el);
-    });
-
-    // Эхний харагдах хэсгүүдийг тэр даруй харуулна
-    requestAnimationFrame(revealVisibleElements);
-  }
+  function revealVisibleElements() {}
 
   window.addEventListener("scroll", function () {
     const cue = document.getElementById("scrollCue");
     if (cue) cue.classList.toggle("scrolled-away", window.scrollY > 90);
-    if (!inviteStage.hidden) {
-      revealVisibleElements();
-    }
   }, { passive: true });
 
   // ==================== RSVP FORM LOGIC ====================
@@ -843,7 +795,7 @@
       clearSavedGuest();
       inviteStage.hidden = true;
       envelopeStage.hidden = false;
-      envelopeStage.classList.remove("fade-out");
+      envelopeStage.classList.remove("fade-out", "underlay");
       envelopeBox.classList.remove("opening");
       phoneInput.value = "";
       window.scrollTo(0, 0);
