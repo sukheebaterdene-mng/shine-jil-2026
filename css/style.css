@@ -1489,13 +1489,19 @@ body {
 }
 
 /* ==================== LETTER & MINI TREE ==================== */
+.guest-greeting-block {
+  margin-top: 18px;
+  padding: 16px 14px 4px;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+}
+
 .invite-message {
   display: flex;
   flex-direction: column;
   gap: 11px;
   font-size: 13.5px;
   line-height: 1.75;
-  color: rgba(253, 248, 238, 0.9);
+  color: rgba(253, 248, 238, 0.92);
 }
 
 .invite-closing {
