@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#24050A" />
+  <title>Шинэ жилийн баярын урилга • 2026–2027</title>
+  <meta name="description" content="Иргэний нисэхийн ерөнхий газар — Шинэ жилийн баярын хүлээн авалтын цахим урилга" />
+
+  <!-- Google Fonts: Монгол Кирилл (Ө, ө, Ү, ү) бүрэн дэмжих фонтууд -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Алтлаг оч, цас болон лааны зөөлөн туяа -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <div class="velvet-texture" aria-hidden="true"></div>
+  <div class="bg-candle-glow" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <!-- Дээд булангийн чимэглэлт гацуурын мөчир ба гэрлүүд -->
+  <div class="festive-garland-left" aria-hidden="true">
+    <svg viewBox="0 0 260 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-10 0 Q60 35 130 22 Q195 10 250 38" stroke="#163c27" stroke-width="14" stroke-linecap="round"/>
+      <path d="M-10 18 Q55 62 118 52 Q165 44 205 68" stroke="#1f5437" stroke-width="11" stroke-linecap="round"/>
+      <path d="M-5 38 Q42 86 92 84 Q125 82 152 104" stroke="#11311f" stroke-width="9" stroke-linecap="round"/>
+      <line x1="68" y1="32" x2="68" y2="78" stroke="#d4af37" stroke-width="1.2" opacity="0.85"/>
+      <circle cx="68" cy="88" r="11" fill="url(#ornGold1)" class="ornament-swing"/>
+      <line x1="146" y1="24" x2="146" y2="62" stroke="#d4af37" stroke-width="1.2" opacity="0.85"/>
+      <circle cx="146" cy="70" r="8.5" fill="url(#ornWine1)" class="ornament-swing delay"/>
+      <line x1="210" y1="30" x2="210" y2="56" stroke="#d4af37" stroke-width="1" opacity="0.8"/>
+      <circle cx="210" cy="63" r="6.5" fill="url(#ornGold1)" class="ornament-swing"/>
+      <circle cx="32" cy="24" r="4" fill="#fff2b3" class="garland-bulb b1"/>
+      <circle cx="96" cy="40" r="3.8" fill="#f3e5ab" class="garland-bulb b2"/>
+      <circle cx="176" cy="24" r="4" fill="#fff6cf" class="garland-bulb b3"/>
+      <circle cx="52" cy="64" r="3.5" fill="#ffd27d" class="garland-bulb b2"/>
+      <circle cx="120" cy="66" r="3.5" fill="#fff0a8" class="garland-bulb b1"/>
+      <defs>
+        <radialGradient id="ornGold1" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fff8d6"/>
+          <stop offset="55%" stop-color="#d4af37"/>
+          <stop offset="100%" stop-color="#75500b"/>
+        </radialGradient>
+        <radialGradient id="ornWine1" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ff8a97"/>
+          <stop offset="55%" stop-color="#8b1022"/>
+          <stop offset="100%" stop-color="#38040c"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- MP3 дэвсгэр хөгжим тоглуулагч -->
+  <audio id="bgAudio" src="assets/music.mp3" preload="auto" playsinline></audio>
+
+  <!-- Дээд булангийн хөгжим удирдах товч -->
+  <button
+    type="button"
+    id="musicToggleBtn"
+    class="music-pill"
+    aria-label="Хөгжим тоглуулах эсвэл зогсоох"
+    title="Баярын ая"
+  >
+    <span class="music-bars" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </span>
+    <span class="music-label" id="musicLabel">Ая тоглуулах</span>
+  </button>
+
+  <!-- ==================== 1-Р ШАТ: ХҮРЭН УЛААН ХИЛЭН ДУГТУЙ ==================== -->
+  <main id="envelopeStage" class="stage envelope-stage active">
+    <div class="app-shell envelope-shell">
+      <header class="stage-brand">
+        <div class="logo-shine-wrap brand-logo-wrap">
+          <img
+            src="assets/logo.svg"
+            alt="Иргэний нисэхийн ерөнхий газрын лого"
+            class="brand-logo"
+            onerror="this.parentElement.style.display='none'"
+          />
+          <span class="logo-glint" aria-hidden="true"></span>
+          <span class="logo-spark s1" aria-hidden="true"></span>
+          <span class="logo-spark s2" aria-hidden="true"></span>
+          <span class="logo-spark s3" aria-hidden="true"></span>
+        </div>
+
+        <p class="brand-org-mn" id="envOrgMn">ИРГЭНИЙ НИСЭХИЙН ЕРӨНХИЙ ГАЗАР</p>
+        <h1 class="hero-title" id="envTitle">ШИНЭ ЖИЛИЙН БАЯРЫН УРИЛГА</h1>
+        <div class="ribbon-badge" id="envSubtitle">ОСКАРЫН ҮДЭШ • ХҮЛЭЭН АВАЛТ 2026–2027</div>
+      </header>
+
+      <section class="envelope-scene" aria-label="Урилгын хүрэн улаан хилэн дугтуй">
+        <button
+          type="button"
+          id="envelopeBtn"
+          class="envelope-button"
+          aria-label="Дугтуй дээр дарж урилгаа нээнэ үү"
+        >
+          <div class="envelope" id="envelopeBox">
+            <div class="env-back"></div>
+
+            <!-- Доторх цухуйх алтан хүрээтэй урилгын цаас -->
+            <div class="env-letter-preview" id="envLetterPreview">
+              <div class="preview-border">
+                <span class="preview-kicker">УРИЛГА</span>
+                <span class="preview-name" id="previewGuestName">ШИНЭ ЖИЛ 2026</span>
+                <span class="preview-date">2026.12.11</span>
+              </div>
+            </div>
+
+            <div class="env-pocket-left"></div>
+            <div class="env-pocket-right"></div>
+            <div class="env-pocket-bottom"></div>
+
+            <div class="env-flap">
+              <div class="env-flap-inner"></div>
+            </div>
+
+            <!-- Алтан лац -->
+            <div class="wax-seal" id="waxSeal">
+              <div class="wax-seal-ring">
+                <span class="wax-star">★</span>
+                <span class="wax-text">2026</span>
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <div class="tap-cta-wrap">
+          <button type="button" id="openEnvelopeCta" class="tap-cta-pill">
+            <span class="tap-dot"></span>
+            НЭЭХИЙГ ТОВШИНО УУ
+          </button>
+          <p class="tap-hint" id="tapHint">Дугтуй дээр дарж урилгаа нээнэ үү</p>
+        </div>
+
+        <!-- Чимэглэсэн анимацитай сүлд мод (ёлка) -->
+        <div class="tree-showcase" aria-hidden="true">
+          <svg class="xmas-tree-svg" viewBox="0 0 220 265" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.95"/>
+                <stop offset="45%" stop-color="#d4af37" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="treeLayer1" x1="110" y1="42" x2="110" y2="112" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#225f3f"/>
+                <stop offset="100%" stop-color="#0d311e"/>
+              </linearGradient>
+              <linearGradient id="treeLayer2" x1="110" y1="88" x2="110" y2="164" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1b5436"/>
+                <stop offset="100%" stop-color="#092818"/>
+              </linearGradient>
+              <linearGradient id="treeLayer3" x1="110" y1="138" x2="110" y2="218" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#15472d"/>
+                <stop offset="100%" stop-color="#072013"/>
+              </linearGradient>
+              <linearGradient id="goldRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#a87918"/>
+                <stop offset="50%" stop-color="#f3e5ab"/>
+                <stop offset="100%" stop-color="#c49428"/>
+              </linearGradient>
+            </defs>
+
+            <ellipse cx="110" cy="242" rx="76" ry="12" fill="rgba(212,175,55,0.22)"/>
+            <rect x="99" y="212" width="22" height="28" rx="4" fill="#4c2913"/>
+
+            <g class="tree-body">
+              <path d="M110 132 L34 216 Q110 226 186 216 Z" fill="url(#treeLayer3)" stroke="rgba(212,175,55,0.38)" stroke-width="1"/>
+              <path d="M110 86 L48 164 Q110 173 172 164 Z" fill="url(#treeLayer2)" stroke="rgba(212,175,55,0.4)" stroke-width="1"/>
+              <path d="M110 42 L66 112 Q110 120 154 112 Z" fill="url(#treeLayer1)" stroke="rgba(212,175,55,0.45)" stroke-width="1"/>
+
+              <path d="M77 96 Q112 110 144 98" stroke="url(#goldRibbon)" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.92"/>
+              <path d="M62 146 Q112 165 160 146" stroke="url(#goldRibbon)" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.92"/>
+              <path d="M47 198 Q112 219 175 198" stroke="url(#goldRibbon)" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.92"/>
+
+              <circle cx="110" cy="74" r="4.2" fill="#f3e5ab" class="tree-bulb tb1"/>
+              <circle cx="94" cy="95" r="4" fill="#d9384e" class="tree-bulb tb2"/>
+              <circle cx="128" cy="98" r="4.2" fill="#ffe48c" class="tree-bulb tb3"/>
+              <circle cx="82" cy="126" r="4.2" fill="#fff5cc" class="tree-bulb tb4"/>
+              <circle cx="112" cy="134" r="4.8" fill="#d4af37" class="tree-bulb tb1"/>
+              <circle cx="140" cy="128" r="4" fill="#e04358" class="tree-bulb tb2"/>
+              <circle cx="70" cy="152" r="4" fill="#f3e5ab" class="tree-bulb tb3"/>
+              <circle cx="100" cy="156" r="3.8" fill="#ffffff" class="tree-bulb tb4"/>
+              <circle cx="132" cy="154" r="4.4" fill="#ffe699" class="tree-bulb tb1"/>
+              <circle cx="152" cy="152" r="3.8" fill="#d9384e" class="tree-bulb tb2"/>
+              <circle cx="64" cy="186" r="4.6" fill="#d9384e" class="tree-bulb tb3"/>
+              <circle cx="92" cy="192" r="4.4" fill="#f3e5ab" class="tree-bulb tb1"/>
+              <circle cx="122" cy="184" r="4.2" fill="#ffe17d" class="tree-bulb tb4"/>
+              <circle cx="148" cy="194" r="4.6" fill="#e04358" class="tree-bulb tb2"/>
+              <circle cx="76" cy="208" r="3.8" fill="#ffffff" class="tree-bulb tb4"/>
+              <circle cx="138" cy="210" r="4" fill="#fff0b3" class="tree-bulb tb3"/>
+            </g>
+
+            <g class="tree-star">
+              <circle cx="110" cy="34" r="24" fill="url(#starGlow)"/>
+              <path d="M110 16 L114.6 28.4 L128 29.2 L117.4 37.4 L121 50 L110 42.6 L99 50 L102.6 37.4 L92 29.2 L105.4 28.4 Z" fill="url(#goldRibbon)" stroke="#fff8d6" stroke-width="0.9"/>
+            </g>
+
+            <g class="tree-gifts">
+              <rect x="52" y="218" width="32" height="24" rx="3" fill="#7c0e20" stroke="#d4af37" stroke-width="1"/>
+              <rect x="65.5" y="218" width="5" height="24" fill="#f3e5ab"/>
+              <rect x="52" y="227" width="32" height="4.5" fill="#f3e5ab"/>
+              <rect x="136" y="221" width="28" height="21" rx="3" fill="#c99b2e" stroke="#fff4cc" stroke-width="0.9"/>
+              <rect x="148" y="221" width="4.5" height="21" fill="#5e0a18"/>
+              <rect x="136" y="229" width="28" height="4" fill="#5e0a18"/>
+              <rect x="116" y="227" width="22" height="16" rx="2.5" fill="#460914" stroke="#d4af37" stroke-width="0.9"/>
+              <rect x="125" y="227" width="4" height="16" fill="#f3e5ab"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== 2-Р ШАТ: УТАСНЫ ДУГААР ОРУУЛАХ МОДАЛ ==================== -->
+  <div
+    id="phoneModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="phoneModalTitle"
+    hidden
+  >
+    <div class="modal-card">
+      <button type="button" id="closeModalBtn" class="modal-close" aria-label="Цонхыг хаах">&times;</button>
+
+      <div class="modal-crest">
+        <div class="logo-shine-wrap modal-logo-wrap">
+          <img
+            src="assets/logo.svg"
+            alt="Байгууллагын лого"
+            class="modal-logo"
+            onerror="this.parentElement.style.display='none'"
+          />
+          <span class="logo-glint" aria-hidden="true"></span>
+          <span class="logo-spark s1" aria-hidden="true"></span>
+          <span class="logo-spark s2" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <h2 id="phoneModalTitle" class="modal-title">Та дугаараа оруулна уу</h2>
+      <p class="modal-desc">
+        Бүртгэлтэй утасны дугаараа оруулан өөрийн нэрийн шинэ жилийн урилгаа нээнэ үү.
+      </p>
+
+      <form id="phoneForm" class="phone-form" novalidate>
+        <div class="input-wrap">
+          <span class="input-prefix">+976</span>
+          <input
+            type="tel"
+            id="phoneInput"
+            name="phone"
+            inputmode="numeric"
+            autocomplete="tel"
+            maxlength="12"
+            placeholder="Жишээ: 99112233"
+            required
+          />
+        </div>
+
+        <p id="phoneError" class="form-error" role="alert" aria-live="polite"></p>
+
+        <button type="submit" id="submitPhoneBtn" class="btn-gold">
+          <span class="btn-text">УРИЛГА НЭЭХ</span>
+          <span class="btn-loader" aria-hidden="true"></span>
+        </button>
+
+        <p id="demoHint" class="demo-hint" hidden>
+          Туршилтын дугаарууд: <strong>99112233</strong>, <strong>88112233</strong>, <strong>99001122</strong>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 3-Р ШАТ: ҮНДСЭН ХИЛЭН УРИЛГА (MOBILE-FIRST 480PX) ==================== -->
+  <main id="inviteStage" class="stage invite-stage" hidden>
+    <!-- Градиентаар ууссан одтой шөнийн Поларис арын дэвсгэр -->
+    <div class="invite-sky-backdrop" aria-hidden="true">
+      <div class="invite-sky-img"></div>
+      <div class="invite-sky-gradient"></div>
+    </div>
+
+    <div class="app-shell invite-shell">
+      <article class="invite-sheet" id="inviteSheet">
+        <div class="sheet-corner tl"></div>
+        <div class="sheet-corner tr"></div>
+        <div class="sheet-corner bl"></div>
+        <div class="sheet-corner br"></div>
+
+        <!-- 1. НҮҮР КАРТ: ЛОГО + АЛТАН ХҮРЭЭТЭЙ ГАРЧИГ + ЗОЧНЫ НЭР -->
+        <header class="sheet-header reveal-item" data-reveal>
+          <div class="logo-shine-wrap sheet-logo-wrap">
+            <img
+              src="assets/logo.svg"
+              alt="Иргэний нисэхийн ерөнхий газрын лого"
+              class="sheet-logo"
+              onerror="this.parentElement.style.display='none'"
+            />
+            <span class="logo-glint" aria-hidden="true"></span>
+            <span class="logo-spark s1" aria-hidden="true"></span>
+            <span class="logo-spark s2" aria-hidden="true"></span>
+            <span class="logo-spark s3" aria-hidden="true"></span>
+          </div>
+
+          <p class="sheet-org-mn" id="cardOrgMn">ИРГЭНИЙ НИСЭХИЙН ЕРӨНХИЙ ГАЗАР</p>
+
+          <div class="gold-hero-frame">
+            <div class="frame-ornament">✦ 2026 – 2027 ✦</div>
+            <h1 class="sheet-main-title" id="cardEventTitle">ШИНЭ ЖИЛИЙН БАЯРЫН УРИЛГА</h1>
+            <p class="sheet-tagline" id="cardTagline">
+              Баярын үдэш, хөгжөөнт хөтөлбөр, халуун дулаан уур амьсгал
+            </p>
+            <div class="sheet-ribbon" id="cardEventSubtitle">ОСКАРЫН ҮДЭШ • ХҮЛЭЭН АВАЛТ 2026–2027</div>
+          </div>
+        </header>
+
+        <!-- ЗОЧНЫ НЭР (УРИЛГА) -->
+        <section class="guest-hero reveal-item" data-reveal>
+          <div class="ornament-line">
+            <span></span><i>✦</i><span></span>
+          </div>
+
+          <h2 class="invite-heading">УРИЛГА</h2>
+          <p class="guest-prefix" id="guestPrefix">Эрхэм хүндэт</p>
+          <h3 class="guest-name" id="guestName">—</h3>
+
+          <div class="guest-meta" id="guestMeta" hidden>
+            <span class="meta-pill" id="guestDept" hidden></span>
+            <span class="meta-pill gold" id="guestTable" hidden></span>
+          </div>
+
+          <!-- Үндсэн мэдээллийн хураангуй карт -->
+          <div class="hero-info-grid">
+            <div class="info-tile">
+              <span class="info-label">Огноо</span>
+              <strong class="info-val" id="detailDate">2026 оны 12 сарын 11</strong>
+              <span class="info-sub" id="detailWeekday">Баасан гараг</span>
+            </div>
+            <div class="info-tile">
+              <span class="info-label">Цаг</span>
+              <strong class="info-val" id="detailTime">18:30 – 23:30</strong>
+              <span class="info-sub">Угталт 18:30 цагаас</span>
+            </div>
+            <div class="info-tile full">
+              <span class="info-label">Зохион байгуулагч</span>
+              <strong class="info-val" id="detailOrganizer">Иргэний нисэхийн ерөнхий газар</strong>
+            </div>
+            <div class="info-tile full">
+              <span class="info-label">Байршил</span>
+              <strong class="info-val" id="detailVenue">Ибис баллрүүм</strong>
+              <span class="info-sub" id="detailAddress">
+                Мишээл экспо-н чанх хойно, Поларис их дэлгүүрийн 6-н давхарт
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a
+              id="heroMapsBtn"
+              href="https://maps.app.goo.gl/cXwAyqr6r6ecX7kq5"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-gold compact"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              БАЙРШИЛ ХАРАХ
+            </a>
+          </div>
+
+          <a href="#musicPlayerSection" id="scrollCue" class="scroll-cue" aria-label="Доош гүйлгэж мэдээлэл харах">
+            <span>Доош гүйлгэж дэлгэрэнгүй үзнэ үү</span>
+            <span class="scroll-chevrons" aria-hidden="true"><i></i><i></i></span>
+          </a>
+        </section>
+
+        <!-- 2. ХӨГЖИМ ТОГЛУУЛАГЧ (АЛТАН ТОВЧ + ДОЛГИОН ДҮРСЛЭЛ) -->
+        <section id="musicPlayerSection" class="velvet-panel music-card reveal-item" data-reveal aria-label="Баярын ая тоглуулагч">
+          <div class="section-kicker">БАЯРЫН ХӨГЖИМ</div>
+
+          <div class="player-row">
+            <button
+              type="button"
+              id="cardPlayBtn"
+              class="player-gold-btn"
+              aria-label="Ая тоглуулах эсвэл түр зогсоох"
+            >
+              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z"/>
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4.5" height="14" rx="1.2"/>
+                <rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/>
+              </svg>
+            </button>
+
+            <div class="player-meta">
+              <strong class="player-title" id="playerTitle">Шинэ жилийн баярын үдшийн ая</strong>
+              <span class="player-status" id="playerStatus">Тоглуулах бол товчин дээр дарна уу</span>
+
+              <!-- Хөдөлгөөнт дууны долгион (Waveform Visualizer) -->
+              <div class="waveform" id="waveformViz" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ШУУД ЦАГ ТООЛОГЧ (COUNTDOWN TIMER) -->
+        <section id="countdownSection" class="velvet-panel countdown-card reveal-item" data-reveal aria-labelledby="countdownHeading">
+          <div class="section-kicker">ХҮЛЭЭН АВАЛТ ХҮРТЭЛ</div>
+          <h2 id="countdownHeading" class="section-heading">ЦАГ ТООЛОЛ ЭХЭЛЛЭЭ!</h2>
+
+          <div id="countdownGrid" class="countdown-grid">
+            <div class="cd-box">
+              <span class="cd-num" id="cdDays">00</span>
+              <span class="cd-unit">Өдөр</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cdHours">00</span>
+              <span class="cd-unit">Цаг</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cdMinutes">00</span>
+              <span class="cd-unit">Минут</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cdSeconds">00</span>
+              <span class="cd-unit">Секунд</span>
+            </div>
+          </div>
+          <p id="countdownDone" class="countdown-done" hidden>
+            Баярын үдэш эхэллээ! Тавтай морилно уу!
+          </p>
+        </section>
+
+        <!-- 4. УРИЛГЫН ҮГ -->
+        <section class="velvet-panel letter-card reveal-item" data-reveal aria-labelledby="letterHeading">
+          <div class="section-kicker">ХҮНДЭТГЭЛИЙН МЭНДЧИЛГЭЭ</div>
+          <h2 id="letterHeading" class="section-heading">Урилга</h2>
+          <div class="invite-message" id="inviteMessage"></div>
+          <p class="invite-closing" id="inviteClosing"></p>
+
+          <!-- Баярын мини сүлд мод тусгаарлагч -->
+          <div class="card-tree-divider" aria-hidden="true">
+            <span class="divider-line"></span>
+            <svg class="mini-xmas-tree" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M50 22 L28 56 Q50 61 72 56 Z" fill="#1e5c3e" stroke="#d4af37" stroke-width="0.9"/>
+              <path d="M50 44 L20 82 Q50 88 80 82 Z" fill="#164930" stroke="#d4af37" stroke-width="0.9"/>
+              <path d="M50 66 L14 104 Q50 110 86 104 Z" fill="#0f3723" stroke="#d4af37" stroke-width="0.9"/>
+              <rect x="44" y="104" width="12" height="11" rx="2" fill="#523015"/>
+              <path d="M50 6 L52.5 13 L60 13.5 L54 18 L56 25 L50 21 L44 25 L46 18 L40 13.5 L47.5 13 Z" fill="#f3e5ab" class="tree-star"/>
+              <circle cx="50" cy="42" r="2.8" fill="#fff2b3" class="tree-bulb tb1"/>
+              <circle cx="38" cy="64" r="2.8" fill="#e04358" class="tree-bulb tb2"/>
+              <circle cx="62" cy="66" r="2.8" fill="#ffe17d" class="tree-bulb tb3"/>
+              <circle cx="34" cy="90" r="3" fill="#fff4c4" class="tree-bulb tb4"/>
+              <circle cx="52" cy="86" r="3" fill="#e04358" class="tree-bulb tb1"/>
+              <circle cx="68" cy="92" r="3" fill="#ffe17d" class="tree-bulb tb2"/>
+            </svg>
+            <span class="divider-line"></span>
+          </div>
+        </section>
+
+        <!-- 5. ХҮЛЭЭГДЭЖ БУЙ ЗҮЙЛС -->
+        <section class="velvet-panel highlights-card reveal-item" data-reveal aria-labelledby="highlightsHeading">
+          <div class="section-kicker">БАЯРЫН ОНЦЛОХ ХЭСГҮҮД</div>
+          <h2 id="highlightsHeading" class="section-heading">Хүлээгдэж буй зүйлс</h2>
+          <div class="highlights-grid" id="highlightsGrid"></div>
+        </section>
+
+        <!-- 7. ХӨТӨЛБӨР -->
+        <section class="velvet-panel program-section reveal-item" data-reveal aria-labelledby="programHeading">
+          <div class="section-kicker">ҮДШИЙН ЦАГИЙН ХУВААРЬ</div>
+          <div class="program-header">
+            <span class="program-flourish"></span>
+            <h2 id="programHeading" class="section-heading program-heading-text">Хөтөлбөр</h2>
+            <span class="program-flourish"></span>
+          </div>
+          <div id="programList" class="program-list"></div>
+        </section>
+
+        <!-- 8. БАЙРШЛЫН ЗУРАГ (ГРАДИЕНТААР УУССАН) + GOOGLE MAPS -->
+        <section id="locationSection" class="velvet-panel location-showcase reveal-item" data-reveal aria-labelledby="locationHeading">
+          <div class="section-kicker">ХААНА БОЛОХ ВЭ</div>
+          <h2 id="locationHeading" class="section-heading">Байршил ба Газрын зураг</h2>
+
+          <div class="polaris-blend-showcase">
+            <div class="polaris-photo-stage">
+              <img
+                id="venuePhoto"
+                src="assets/polaris-night.jpg"
+                alt="Поларис их дэлгүүр — Ибис баллрүүм"
+                class="polaris-photo"
+                loading="lazy"
+              />
+              <span class="sky-twinkle st1" aria-hidden="true"></span>
+              <span class="sky-twinkle st2" aria-hidden="true"></span>
+              <span class="sky-twinkle st3" aria-hidden="true"></span>
+              <span class="sky-twinkle st4" aria-hidden="true"></span>
+              <div class="polaris-blend-vignette" aria-hidden="true"></div>
+            </div>
+
+            <div class="polaris-caption">
+              <span class="polaris-pill">★ Ибис баллрүүм • Поларис 6-н давхар</span>
+              <p class="polaris-sub" id="locationFullAddress">
+                Мишээл экспо-н чанх хойно, Поларис их дэлгүүрийн 6-н давхарт
+              </p>
+            </div>
+          </div>
+
+          <div class="map-embed-card">
+            <iframe
+              id="mapsEmbed"
+              src="https://maps.google.com/maps?q=47.89519,106.88383+(%D0%98%D0%B1%D0%B8%D1%81%20%D0%B1%D0%B0%D0%BB%D0%BB%D1%80%D2%AF%D2%AF%D0%BC%20%E2%80%94%20%D0%9F%D0%BE%D0%BB%D0%B0%D1%80%D0%B8%D1%81)&t=&z=16&ie=UTF8&iwloc=B&hl=mn&output=embed"
+              title="Ибис баллрүүм байршлын газрын зураг"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <div class="map-action-wrap">
+            <a
+              id="mapsLink"
+              href="https://maps.app.goo.gl/cXwAyqr6r6ecX7kq5"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-outline-gold"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              БАЙРШИЛ ХАРАХ (ГАЗРЫН ЗУРАГ)
+            </a>
+          </div>
+        </section>
+
+        <!-- 9. ИНТЕРАКТИВ ОРОЛЦОХ ЭСЭХЭЭ БАТАЛГААЖУУЛАХ МАЯГТ -->
+        <section id="rsvpSection" class="velvet-panel rsvp-section reveal-item" data-reveal aria-labelledby="rsvpHeading">
+          <div class="section-kicker">ХАРИУ БАТАЛГААЖУУЛАЛТ</div>
+          <h2 id="rsvpHeading" class="section-heading rsvp-heading">
+            Хүрэлцэн ирэх эсэхээ <span id="rsvpDeadlineText">2026 оны 12 сарын 8</span>-ны дотор баталгаажуулна уу
+          </h2>
+
+          <form id="rsvpForm" class="rsvp-form" novalidate>
+            <div class="field-group">
+              <label for="rsvpName" class="field-label">Нэр <span class="req">*</span></label>
+              <input
+                type="text"
+                id="rsvpName"
+                name="name"
+                class="velvet-input"
+                placeholder="Таны овог, нэр"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Хүрэлцэн ирэх эсэх <span class="req">*</span></span>
+              <div class="attendance-grid" role="radiogroup" aria-label="Хүрэлцэн ирэх эсэх">
+                <label class="choice-card">
+                  <input type="radio" name="attendance" value="Тийм ээ, заавал очно!" checked />
+                  <span class="choice-body">
+                    <span class="choice-mark">✓</span>
+                    <span>Тийм ээ, заавал очно!</span>
+                  </span>
+                </label>
+
+                <label class="choice-card">
+                  <input type="radio" name="attendance" value="Уучлаарай, очих боломжгүй" />
+                  <span class="choice-body">
+                    <span class="choice-mark">✕</span>
+                    <span>Уучлаарай, очих боломжгүй</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group" id="guestCountGroup">
+                <label for="rsvpGuests" class="field-label">Зочдын тоо</label>
+                <select id="rsvpGuests" name="guests" class="velvet-input">
+                  <option value="1">1 хүн</option>
+                  <option value="2">2 хүн</option>
+                  <option value="3">3 хүн</option>
+                  <option value="4">4 хүн</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="rsvpContact" class="field-label">Имэйл эсвэл Утас</label>
+                <input
+                  type="text"
+                  id="rsvpContact"
+                  name="contact"
+                  class="velvet-input"
+                  placeholder="99112233 эсвэл имэйл"
+                />
+              </div>
+            </div>
+
+            <p id="rsvpError" class="form-error" role="alert" aria-live="polite"></p>
+
+            <button type="submit" id="rsvpSubmitBtn" class="btn-gold">
+              <span class="btn-text">ИЛГЭЭХ</span>
+              <span class="btn-loader" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <!-- Хадгалагдсан хариуны хураангуй -->
+          <div id="rsvpSummary" class="rsvp-summary" hidden>
+            <div class="summary-badge">✓ Хариу амжилттай бүртгэгдлээ</div>
+            <p class="summary-note">Баярлалаа! Таны мэдээллийг хүлээн авлаа.</p>
+            <dl class="summary-list">
+              <div><dt>Нэр:</dt><dd id="sumName">—</dd></div>
+              <div><dt>Төлөв:</dt><dd id="sumStatus">—</dd></div>
+              <div id="sumGuestsRow"><dt>Зочдын тоо:</dt><dd id="sumGuests">—</dd></div>
+              <div id="sumContactRow"><dt>Холбоо барих:</dt><dd id="sumContact">—</dd></div>
+            </dl>
+            <button type="button" id="editRsvpBtn" class="btn-link">Мэдээллээ өөрчлөх</button>
+          </div>
+        </section>
+
+        <!-- 10. ОГНООГ ХАДГАЛАХ БА КАЛЕНДАРТ НЭМЭХ -->
+        <section class="velvet-panel save-date-card reveal-item" data-reveal aria-labelledby="saveDateHeading">
+          <div class="section-kicker">МАРТАХГҮЙН ТУЛД</div>
+          <h2 id="saveDateHeading" class="section-heading">Огноог хадгалах</h2>
+
+          <div class="date-emblem">
+            <span class="de-month">12 САР</span>
+            <strong class="de-day">11</strong>
+            <span class="de-year">2026 • БААСАН • 18:30</span>
+          </div>
+
+          <p class="save-date-desc">
+            Шинэ жилийн баярын хүлээн авалтын товыг гар утас эсвэл компьютерынхаа хуанлид шууд хадгалаарай.
+          </p>
+
+          <div class="calendar-actions">
+            <button type="button" id="downloadIcsBtn" class="btn-gold">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              КАЛЕНДАРТ НЭМЭХ
+            </button>
+
+            <a
+              id="googleCalendarLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-outline-gold full-width"
+            >
+              ГҮҮГЛ КАЛЕНДАРТ НЭМЭХ
+            </a>
+          </div>
+          <p id="calendarNotice" class="calendar-notice" aria-live="polite"></p>
+        </section>
+
+        <!-- ДООД ТОВЧ -->
+        <footer class="sheet-footer">
+          <button type="button" id="changeNumberBtn" class="btn-link">
+            ← Өөр утасны дугаараар шалгах
+          </button>
+          <p class="footer-note">Иргэний нисэхийн ерөнхий газар • 2026–2027</p>
+        </footer>
+      </article>
+    </div>
+  </main>
+
+  <!-- Скриптүүд -->
+  <script src="js/config.js"></script>
+  <script src="js/snow.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
