@@ -54,6 +54,33 @@
   let currentGuest = null;
   let countdownTimerId = null;
 
+  const SAVED_GUEST_KEY = "caa_saved_guest_v1";
+
+  function saveGuestToStorage(guest) {
+    try {
+      if (guest && guest.phone && guest.name) {
+        localStorage.setItem(SAVED_GUEST_KEY, JSON.stringify(guest));
+      }
+    } catch (_) {}
+  }
+
+  function loadGuestFromStorage() {
+    try {
+      const raw = localStorage.getItem(SAVED_GUEST_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.phone && parsed.name ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearSavedGuest() {
+    try {
+      localStorage.removeItem(SAVED_GUEST_KEY);
+    } catch (_) {}
+  }
+
   // Зураг ачаалагдахгүй үед найдвартай орлуулах SVG дүрс (data URI)
   const FALLBACK_PHOTO_URI =
     "data:image/svg+xml;charset=UTF-8," +
@@ -478,7 +505,87 @@
     }
   }
 
+  // ==================== AUTO-SCROLL (УРИЛГА НЭЭГДМЭГЦ ЗӨӨЛӨН ДООШ ГҮЙЛГЭХ) ====================
+  let autoScrollRaf = null;
+  let autoScrollDelayTimer = null;
+  let autoScrollActive = false;
+
+  function stopAutoScroll() {
+    autoScrollActive = false;
+    if (autoScrollDelayTimer) {
+      clearTimeout(autoScrollDelayTimer);
+      autoScrollDelayTimer = null;
+    }
+    if (autoScrollRaf) {
+      cancelAnimationFrame(autoScrollRaf);
+      autoScrollRaf = null;
+    }
+    document.documentElement.style.scrollBehavior = "";
+  }
+
+  function startGentleAutoScroll(delayMs) {
+    stopAutoScroll();
+    autoScrollDelayTimer = setTimeout(function () {
+      if (inviteStage.hidden) return;
+      autoScrollActive = true;
+      document.documentElement.style.scrollBehavior = "auto";
+
+      let lastTime = performance.now();
+      let currentY = window.scrollY || window.pageYOffset || 0;
+      // Секундэд ~48px зөөлөн уншихад тухтай хурдаар гүйлгэнэ
+      const speedPxPerSec = 48;
+
+      function step(now) {
+        if (!autoScrollActive || inviteStage.hidden) {
+          stopAutoScroll();
+          return;
+        }
+        const dt = Math.min((now - lastTime) / 1000, 0.06);
+        lastTime = now;
+
+        const maxScroll =
+          Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) -
+          window.innerHeight;
+
+        if (maxScroll <= 0 || currentY >= maxScroll - 2) {
+          stopAutoScroll();
+          return;
+        }
+
+        currentY = Math.min(maxScroll, currentY + speedPxPerSec * dt);
+        window.scrollTo(0, currentY);
+        revealVisibleElements();
+
+        autoScrollRaf = requestAnimationFrame(step);
+      }
+
+      autoScrollRaf = requestAnimationFrame(step);
+    }, delayMs);
+  }
+
+  // Хэрэглэгч хуруугаараа хүрэх, гүйлгэх эсвэл товч дармагц автомат гүйлгэлтийг шууд зогсооно
+  ["touchstart", "wheel", "mousedown", "keydown"].forEach(function (evtName) {
+    window.addEventListener(evtName, function () {
+      if (autoScrollActive || autoScrollDelayTimer) {
+        stopAutoScroll();
+      }
+    }, { passive: true });
+  });
+
+  function openInvitationImmediately(guest, withAutoScroll) {
+    renderGuestCard(guest);
+    envelopeStage.hidden = true;
+    envelopeStage.classList.remove("fade-out");
+    inviteStage.hidden = false;
+    window.scrollTo(0, 0);
+    initScrollReveals();
+    if (withAutoScroll) {
+      startGentleAutoScroll(2200);
+    }
+  }
+
   function playOpenEnvelopeTransition(guest) {
+    saveGuestToStorage(guest);
     renderGuestCard(guest);
     if (previewGuestName) previewGuestName.textContent = guest.name;
 
@@ -497,15 +604,35 @@
     setTimeout(function () {
       envelopeStage.hidden = true;
       inviteStage.hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo(0, 0);
       initScrollReveals();
+      // Урилга ба зочны нэр гарч ирээд 2.2 секундийн дараа дэлгэрэнгүй мэдээлэл рүү өөрөө зөөлөн гүйлгэнэ
+      startGentleAutoScroll(2200);
     }, 1450);
   }
 
   // ==================== SCROLL REVEALS ====================
   let revealObserver = null;
+
+  function revealVisibleElements() {
+    const items = document.querySelectorAll(
+      "#inviteStage .reveal-item:not(.is-visible), #inviteStage .reveal-row:not(.is-visible)"
+    );
+    const vh = window.innerHeight || 800;
+    items.forEach(function (el) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh + 110) {
+        el.classList.add("is-visible");
+      }
+    });
+  }
+
   function initScrollReveals() {
     const items = document.querySelectorAll("#inviteStage .reveal-item, #inviteStage .reveal-row");
+    items.forEach(function (el) {
+      el.classList.remove("is-visible");
+    });
+
     if (!("IntersectionObserver" in window)) {
       items.forEach(function (el) { el.classList.add("is-visible"); });
       return;
@@ -521,18 +648,23 @@
           }
         });
       },
-      { threshold: 0.1, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px 120px 0px" }
     );
 
     items.forEach(function (el) {
-      el.classList.remove("is-visible");
       revealObserver.observe(el);
     });
+
+    // Эхний харагдах хэсгүүдийг тэр даруй харуулна
+    requestAnimationFrame(revealVisibleElements);
   }
 
   window.addEventListener("scroll", function () {
     const cue = document.getElementById("scrollCue");
     if (cue) cue.classList.toggle("scrolled-away", window.scrollY > 90);
+    if (!inviteStage.hidden) {
+      revealVisibleElements();
+    }
   }, { passive: true });
 
   // ==================== RSVP FORM LOGIC ====================
@@ -627,7 +759,12 @@
       try {
         await submitRsvpToBackend(payload);
         saveLocalRsvp(payload.phone, payload);
-        if (currentGuest) currentGuest.rsvp = status;
+        if (currentGuest) {
+          currentGuest.rsvp = status;
+          currentGuest.guests = guests;
+          currentGuest.contact = contact;
+          saveGuestToStorage(currentGuest);
+        }
         triggerVibration([30, 50, 60]);
         showRsvpSummary(payload);
       } catch (err) {
@@ -702,12 +839,14 @@
 
   if (changeNumberBtn) {
     changeNumberBtn.addEventListener("click", function () {
+      stopAutoScroll();
+      clearSavedGuest();
       inviteStage.hidden = true;
       envelopeStage.hidden = false;
       envelopeStage.classList.remove("fade-out");
       envelopeBox.classList.remove("opening");
       phoneInput.value = "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo(0, 0);
       openModal();
     });
   }
@@ -720,4 +859,22 @@
 
   hydrateStaticContent();
   syncGuestCountVisibility();
+
+  // Өмнө нь дугаараа оруулж нээсэн хэрэглэгч бол дахин дугаар асуухгүйгээр шууд урилгыг нь нээнэ
+  const rememberedGuest = loadGuestFromStorage();
+  if (rememberedGuest && !prefillPhone) {
+    openInvitationImmediately(rememberedGuest, true);
+
+    // Ар талд Google Sheets-ээс шинэчлэгдсэн мэдээллийг (жнь RSVP, ширээ) чимээгүй шинэчилнэ
+    if ((cfg.SCRIPT_URL || "").trim()) {
+      lookupGuest(rememberedGuest.phone)
+        .then(function (fresh) {
+          if (fresh && fresh.found && fresh.name) {
+            saveGuestToStorage(fresh);
+            renderGuestCard(fresh);
+          }
+        })
+        .catch(function () {});
+    }
+  }
 })();
