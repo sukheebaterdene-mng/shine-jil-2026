@@ -16,8 +16,224 @@
   />
 
   <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Зөвхөн HTML доторх тусгай тохиргоо: Тод алтан гэрэл цацрах эффект + RSVP нуух -->
+  <style>
+    /* ХАРИУ БАТАЛГААЖУУЛАЛТ хэсгийг бүрэн нуух */
+    #rsvpSection {
+      display: none !important;
+    }
+
+    /* Утасны дугаар оруулмагц цацрах тод алтлаг гэрлийн эффект */
+    .golden-flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      overflow: hidden;
+    }
+
+    .golden-flash-overlay.active {
+      visibility: visible;
+      animation: goldenOverlayFade 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .golden-flash-overlay .flash-bloom {
+      position: absolute;
+      inset: -25%;
+      background: radial-gradient(
+        circle at 50% 45%,
+        #ffffff 0%,
+        #fffbe6 18%,
+        #f8e291 40%,
+        rgba(212, 175, 55, 0.82) 64%,
+        rgba(61, 8, 18, 0.25) 84%,
+        transparent 100%
+      );
+      transform: scale(0.2);
+    }
+
+    .golden-flash-overlay.active .flash-bloom {
+      animation: goldenBloomExpand 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .golden-flash-overlay .flash-rays {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 220vmax;
+      height: 220vmax;
+      margin-left: -110vmax;
+      margin-top: -110vmax;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 249, 219, 0.55) 0deg 6deg,
+        transparent 6deg 18deg
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+    }
+
+    .golden-flash-overlay.active .flash-rays {
+      animation: goldenRaysSpin 1.3s ease-out forwards;
+    }
+
+    /* Гэрлийн цаанаас урилга зөөлөн тодорч гарч ирэх */
+    body.emerge-light #envelopeStage {
+      animation: emergeFromLight 0.9s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    }
+
+    /* Урилга нээгдсэний дараа дугтуйтай нэрийн хэсгийг БҮРЭН ТОД хэвээр нь харуулах */
+    body.invite-unlocked #envelopeStage {
+      display: flex !important;
+      position: relative !important;
+      inset: auto !important;
+      opacity: 1 !important;
+      transform: none !important;
+      pointer-events: auto !important;
+      min-height: 100dvh;
+      z-index: 4 !important;
+    }
+
+    body.invite-unlocked #envelopeStage .tap-cta-wrap {
+      display: none !important;
+    }
+
+    body.invite-unlocked #envelopeBtn {
+      pointer-events: none;
+    }
+
+    body.invite-unlocked #envelopeBox {
+      animation: none !important;
+    }
+
+    body.invite-unlocked #envelopeBox .wax-seal {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    body.invite-unlocked #envelopeBox .env-flap {
+      transform: rotateX(180deg) !important;
+      z-index: 1 !important;
+    }
+
+    body.invite-unlocked #envelopeBox .env-letter-preview {
+      transform: translateY(-64%) !important;
+      z-index: 4 !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 30px rgba(243, 229, 171, 0.42) !important;
+    }
+
+    body.invite-unlocked #inviteStage {
+      display: flex !important;
+      padding-top: 12px !important;
+    }
+
+    body.invite-unlocked #inviteSheet {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    /* Доош гүйлгэх гялалзсан алтан сум */
+    .opened-scroll-arrow {
+      display: none;
+      margin-top: 22px;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(243, 229, 171, 0.78);
+      background: linear-gradient(135deg, rgba(87, 13, 28, 0.9), rgba(36, 5, 10, 0.95));
+      color: #fff8de;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 24px rgba(212, 175, 55, 0.28);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    body.invite-unlocked .opened-scroll-arrow {
+      display: inline-flex;
+      animation: fadeSlideUp 0.6s ease both;
+    }
+
+    .opened-scroll-arrow:hover {
+      transform: translateY(2px);
+      border-color: #ffffff;
+    }
+
+    .down-arrows-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      margin-top: 2px;
+    }
+
+    .down-arrows-stack i {
+      display: block;
+      width: 11px;
+      height: 11px;
+      border-right: 2.2px solid #f3e5ab;
+      border-bottom: 2.2px solid #f3e5ab;
+      transform: rotate(45deg);
+      animation: arrowDrop 1.4s ease-in-out infinite;
+    }
+
+    .down-arrows-stack i:nth-child(2) {
+      animation-delay: 0.22s;
+      opacity: 0.8;
+    }
+
+    .down-arrows-stack i:nth-child(3) {
+      animation-delay: 0.44s;
+      opacity: 0.5;
+    }
+
+    @keyframes arrowDrop {
+      0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.35; }
+      50% { transform: translateY(5px) rotate(45deg); opacity: 1; }
+    }
+
+    @keyframes goldenOverlayFade {
+      0% { opacity: 0; }
+      14% { opacity: 1; }
+      38% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes goldenBloomExpand {
+      0% { transform: scale(0.15); filter: brightness(1.4); }
+      28% { transform: scale(1.25); filter: brightness(1.35); }
+      100% { transform: scale(1.7); filter: brightness(1); }
+    }
+
+    @keyframes goldenRaysSpin {
+      0% { opacity: 0; transform: scale(0.35) rotate(0deg); }
+      22% { opacity: 0.95; transform: scale(1) rotate(14deg); }
+      100% { opacity: 0; transform: scale(1.35) rotate(42deg); }
+    }
+
+    @keyframes emergeFromLight {
+      0% { opacity: 0; transform: scale(0.95); filter: brightness(1.65); }
+      50% { opacity: 1; filter: brightness(1.18); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+    }
+  </style>
 </head>
 <body>
+  <!-- Дугаар оруулсны дараа цацрах тод алтан гэрэл -->
+  <div id="goldenFlashOverlay" class="golden-flash-overlay" aria-hidden="true">
+    <div class="flash-rays"></div>
+    <div class="flash-bloom"></div>
+  </div>
+
   <!-- Алтлаг оч, цас болон лааны зөөлөн туяа -->
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
   <div class="velvet-texture" aria-hidden="true"></div>
@@ -139,6 +355,12 @@
           </button>
           <p class="tap-hint" id="tapHint">Дугтуй дээр дарж урилгаа нээнэ үү</p>
         </div>
+
+        <!-- Дугтуй нээгдсэний дараа харагдах доош гүйлгэх сум -->
+        <button type="button" id="openedScrollArrow" class="opened-scroll-arrow" aria-label="Доош гүйлгэж урилгын дэлгэрэнгүйг үзэх">
+          <span>ДООШ ГҮЙЛГЭЖ УРИЛГАА ҮЗНЭ ҮҮ</span>
+          <span class="down-arrows-stack" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
 
         <!-- Чимэглэсэн анимацитай сүлд мод (ёлка) -->
         <div class="tree-showcase" aria-hidden="true">
@@ -545,8 +767,8 @@
           </div>
         </section>
 
-        <!-- 9. ИНТЕРАКТИВ ОРОЛЦОХ ЭСЭХЭЭ БАТАЛГААЖУУЛАХ МАЯГТ -->
-        <section id="rsvpSection" class="velvet-panel rsvp-section reveal-item" data-reveal aria-labelledby="rsvpHeading">
+        <!-- 9. ИНТЕРАКТИВ ОРОЛЦОХ ЭСЭХЭЭ БАТАЛГААЖУУЛАХ МАЯГТ (НУУСАН) -->
+        <section id="rsvpSection" class="velvet-panel rsvp-section reveal-item" data-reveal aria-labelledby="rsvpHeading" hidden style="display: none !important;">
           <div class="section-kicker">ХАРИУ БАТАЛГААЖУУЛАЛТ</div>
           <h2 id="rsvpHeading" class="section-heading rsvp-heading">
             Хүрэлцэн ирэх эсэхээ <span id="rsvpDeadlineText">2026 оны 12 сарын 8</span>-ны дотор баталгаажуулна уу
@@ -683,8 +905,97 @@
 
   <!-- Скриптүүд -->
   <script src="js/config.js"></script>
+  <script>
+    // ХАРИУ БАТАЛГААЖУУЛАЛТ-ийг унтраана (backend болон бусад файлд гар хүрэхгүй)
+    if (window.INVITE_CONFIG) {
+      window.INVITE_CONFIG.ENABLE_RSVP = false;
+    }
+
+    // Дахин ачаалахад (refresh/reset) өмнө нь дугаараа оруулсан бол дугаар нэхэхгүйгээр шууд нээгдсэн урилга + доош гүйлгэх сумыг харуулна
+    try {
+      var saved = JSON.parse(localStorage.getItem("caa_saved_guest_v1") || "null");
+      if (saved && saved.phone && saved.name) {
+        document.body.classList.add("invite-unlocked");
+        var prevName = document.getElementById("previewGuestName");
+        if (prevName) prevName.textContent = saved.name;
+        var box = document.getElementById("envelopeBox");
+        if (box) box.classList.add("opening");
+      }
+    } catch (_) {}
+  </script>
   <script src="js/snow.js"></script>
   <script src="js/music.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    // Дугаар оруулмагц тод алтан гэрэл цацарч, дугтуйнаас гарсан УРИЛГА тод хэвээр үлдэн доош гүйлгэх сум гарч ирнэ
+    (function () {
+      var flashEl = document.getElementById("goldenFlashOverlay");
+      var envelopeBox = document.getElementById("envelopeBox");
+      var envelopeStage = document.getElementById("envelopeStage");
+      var inviteStage = document.getElementById("inviteStage");
+      var scrollArrow = document.getElementById("openedScrollArrow");
+      var changeBtn = document.getElementById("changeNumberBtn");
+      var alreadyUnlockedOnLoad = document.body.classList.contains("invite-unlocked");
+
+      if (!flashEl || !envelopeBox || !inviteStage) return;
+
+      // Автомат гүйлгэлтийг зогсоож хэрэглэгч өөрөө сумаар эсвэл хуруугаараа доош гүйлгэдэг болгоно
+      function cancelAutoScroll() {
+        try { window.dispatchEvent(new Event("wheel")); } catch (_) {}
+      }
+
+      if (alreadyUnlockedOnLoad) {
+        if (envelopeStage) envelopeStage.hidden = false;
+        inviteStage.hidden = false;
+        setTimeout(cancelAutoScroll, 120);
+        setTimeout(cancelAutoScroll, 2000);
+      }
+
+      if (scrollArrow) {
+        scrollArrow.addEventListener("click", function () {
+          inviteStage.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      if (changeBtn) {
+        changeBtn.addEventListener("click", function () {
+          document.body.classList.remove("invite-unlocked");
+        });
+      }
+
+      function triggerRadiantReveal() {
+        if (document.body.classList.contains("invite-unlocked")) return;
+
+        document.body.classList.add("invite-unlocked");
+        if (envelopeStage) {
+          envelopeStage.hidden = false;
+          envelopeStage.classList.remove("underlay", "fade-out");
+        }
+        inviteStage.hidden = false;
+
+        flashEl.classList.remove("active");
+        void flashEl.offsetWidth;
+        flashEl.classList.add("active");
+        document.body.classList.add("emerge-light");
+        window.scrollTo(0, 0);
+
+        // Автомат гүйлгэлтийг унтрааж, дугтуйтай хэсгээ тод харуулна
+        setTimeout(cancelAutoScroll, 1100);
+        setTimeout(cancelAutoScroll, 2100);
+
+        setTimeout(function () {
+          flashEl.classList.remove("active");
+          document.body.classList.remove("emerge-light");
+        }, 1350);
+      }
+
+      var observer = new MutationObserver(function () {
+        if (envelopeBox.classList.contains("opening") && !document.body.classList.contains("invite-unlocked")) {
+          triggerRadiantReveal();
+        }
+      });
+      observer.observe(envelopeBox, { attributes: true, attributeFilter: ["class"] });
+    })();
+  </script>
 </body>
 </html>
