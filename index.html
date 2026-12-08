@@ -94,7 +94,7 @@
       transform: none !important;
       pointer-events: auto !important;
       min-height: 100dvh;
-      z-index: 4 !important;
+      z-index: 10 !important;
     }
 
     body.invite-unlocked #envelopeStage .tap-cta-wrap {
@@ -103,6 +103,10 @@
 
     body.invite-unlocked #envelopeBtn {
       pointer-events: none;
+    }
+
+    body.invite-unlocked .envelope-scene {
+      margin-top: 26px;
     }
 
     body.invite-unlocked #envelopeBox {
@@ -120,17 +124,24 @@
     }
 
     body.invite-unlocked #envelopeBox .env-letter-preview {
-      transform: translateY(-64%) !important;
+      transform: translateY(-38%) !important;
       z-index: 4 !important;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 30px rgba(243, 229, 171, 0.42) !important;
     }
 
+    /* Арын Поларис дэвсгэр хэзээ ч дугтуйны урд орохгүй байх z-index засвар */
     body.invite-unlocked #inviteStage {
       display: flex !important;
       padding-top: 12px !important;
+      z-index: auto !important;
+    }
+
+    body.invite-unlocked .invite-sky-backdrop {
+      z-index: 0 !important;
     }
 
     body.invite-unlocked #inviteSheet {
+      z-index: 10 !important;
       animation: none !important;
       opacity: 1 !important;
       transform: none !important;
